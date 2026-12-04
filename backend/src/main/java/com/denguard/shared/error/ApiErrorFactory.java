@@ -2,6 +2,7 @@ package com.denguard.shared.error;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
@@ -28,8 +29,16 @@ public class ApiErrorFactory {
         return create(code, Map.of());
     }
 
+    /**
+     * Monta o corpo de erro. Cada valor de {@code fields} pode ser uma chave de {@code messages.properties}
+     * (regras de domínio) ou um texto já pronto (Bean Validation); chaves são traduzidas, textos ficam como estão.
+     */
     public ApiErrorResponse create(ErrorCode code, Map<String, String> fields) {
         String message = messageSource.getMessage(code.messageKey(), null, code.name(), PT_BR);
-        return new ApiErrorResponse(code.status().value(), code.name(), message, fields, MDC.get(REQUEST_ID_KEY));
+        Map<String, String> resolved = new TreeMap<>();
+        if (fields != null) {
+            fields.forEach((field, text) -> resolved.put(field, messageSource.getMessage(text, null, text, PT_BR)));
+        }
+        return new ApiErrorResponse(code.status().value(), code.name(), message, resolved, MDC.get(REQUEST_ID_KEY));
     }
 }

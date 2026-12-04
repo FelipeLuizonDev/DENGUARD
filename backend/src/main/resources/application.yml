@@ -8,6 +8,9 @@ spring:
     hikari:
       maximum-pool-size: 5
       minimum-idle: 0
+      # Sem detalhes do servidor nas exceções do driver: evita e-mail em log em violação de unicidade
+      data-source-properties:
+        logServerErrorDetail: false
   flyway:
     # db/dev guarda dados de desenvolvimento; perfis de ambientes reais usam só db/migration
     locations: classpath:db/migration,classpath:db/dev
