@@ -67,7 +67,7 @@ class FoundationIntegrationTest {
                 "SELECT count(*) FROM regions WHERE name = 'Americana'", Integer.class);
 
         assertThat(tables).contains("users", "regions", "reports", "status_history");
-        assertThat(americana).isEqualTo(2); // TEMPORÁRIO: SCN-RNF15-6
+        assertThat(americana).isEqualTo(1);
     }
 
     @Test
