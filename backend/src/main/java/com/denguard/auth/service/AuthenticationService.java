@@ -6,11 +6,14 @@ import com.denguard.auth.dto.LoginResponse;
 import com.denguard.shared.error.ApiException;
 import com.denguard.shared.error.ErrorCode;
 import com.denguard.shared.error.TooManyAttemptsException;
+import com.denguard.shared.security.AuthenticatedUser;
 import com.denguard.user.domain.Emails;
 import com.denguard.user.domain.PasswordPolicy;
 import com.denguard.user.domain.User;
 import com.denguard.user.repository.UserRepository;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -31,16 +34,18 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final LoginAttemptLimiter limiter;
     private final TokenService tokenService;
+    private final Clock clock;
 
     /** Hash de uma senha aleatória: com e-mail inexistente, a conferência leva o mesmo tempo (R2). */
     private final String unknownUserHash;
 
     public AuthenticationService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            LoginAttemptLimiter limiter, TokenService tokenService) {
+            LoginAttemptLimiter limiter, TokenService tokenService, Clock clock) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
         this.tokenService = tokenService;
+        this.clock = clock;
         this.unknownUserHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -73,6 +78,16 @@ public class AuthenticationService {
         limiter.reset(email);
         TokenService.IssuedToken token = tokenService.issue(user.get());
         return new LoginResponse(token.value(), LoginResponse.BEARER, token.expiresAt(), user.get().getRole());
+    }
+
+    /**
+     * Logout: incrementa {@code token_version}, o que invalida todos os tokens já emitidos para o usuário,
+     * inclusive em outros aparelhos (ADR 0004).
+     */
+    @Transactional
+    public void logout(AuthenticatedUser user) {
+        // O PostgreSQL guarda microssegundos
+        userRepository.incrementTokenVersion(user.id(), clock.instant().truncatedTo(ChronoUnit.MICROS));
     }
 
     /** Senha acima do limite do BCrypt nunca confere (R3) e não chega ao codificador. */
