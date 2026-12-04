@@ -42,7 +42,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Object> handleApiException(ApiException ex, WebRequest request) {
-        return respond(ex.code(), ex.fields(), new HttpHeaders(), request);
+        HttpHeaders headers = new HttpHeaders();
+        if (ex instanceof TooManyAttemptsException tooMany) {
+            headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(tooMany.retryAfterSeconds()));
+        }
+        return respond(ex.code(), ex.fields(), headers, request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

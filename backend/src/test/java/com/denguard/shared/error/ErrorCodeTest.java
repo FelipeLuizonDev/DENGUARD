@@ -19,16 +19,18 @@ class ErrorCodeTest {
 
     @Test
     void scn_rnf16_10_everyErrorCodeHasStatusAndPortugueseMessage() throws IOException {
-        Map<ErrorCode, HttpStatus> expected = Map.of(
-                ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
-                ErrorCode.MALFORMED_REQUEST, HttpStatus.BAD_REQUEST,
-                ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED,
-                ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN,
-                ErrorCode.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND,
-                ErrorCode.METHOD_NOT_ALLOWED, HttpStatus.METHOD_NOT_ALLOWED,
-                ErrorCode.EMAIL_ALREADY_REGISTERED, HttpStatus.CONFLICT,
-                ErrorCode.UNSUPPORTED_MEDIA_TYPE, HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR);
+        Map<ErrorCode, HttpStatus> expected = Map.ofEntries(
+                Map.entry(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST),
+                Map.entry(ErrorCode.MALFORMED_REQUEST, HttpStatus.BAD_REQUEST),
+                Map.entry(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED),
+                Map.entry(ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN),
+                Map.entry(ErrorCode.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND),
+                Map.entry(ErrorCode.METHOD_NOT_ALLOWED, HttpStatus.METHOD_NOT_ALLOWED),
+                Map.entry(ErrorCode.EMAIL_ALREADY_REGISTERED, HttpStatus.CONFLICT),
+                Map.entry(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED),
+                Map.entry(ErrorCode.TOO_MANY_ATTEMPTS, HttpStatus.TOO_MANY_REQUESTS),
+                Map.entry(ErrorCode.UNSUPPORTED_MEDIA_TYPE, HttpStatus.UNSUPPORTED_MEDIA_TYPE),
+                Map.entry(ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR));
         Properties messages = new Properties();
         try (Reader reader = new InputStreamReader(
                 new ClassPathResource("messages.properties").getInputStream(), StandardCharsets.UTF_8)) {
