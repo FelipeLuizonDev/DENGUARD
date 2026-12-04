@@ -1,0 +1,24 @@
+.env
+*.env
+!.env.example
+uploads/
+.venv/
+__pycache__/
+target/
+node_modules/
+.idea/
+.vscode/
+*.iml
+.gradle/
+build/
+local.properties
+
+# --- Fora do GitHub: documentação e arquivos do assistente de IA (decisão do autor) ---
+docs/
+CLAUDE.md
+.claude/
+.cursor/
+
+# Sistema operacional
+Thumbs.db
+.DS_Store
