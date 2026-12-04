@@ -8,6 +8,9 @@ spring:
     hikari:
       maximum-pool-size: 5
       minimum-idle: 0
+      # Sem detalhes do servidor nas exceções do driver: evita e-mail em log em violação de unicidade
+      data-source-properties:
+        logServerErrorDetail: false
   flyway:
     # db/dev guarda dados de desenvolvimento; perfis de ambientes reais usam só db/migration
     locations: classpath:db/migration,classpath:db/dev
@@ -59,6 +62,9 @@ denguard:
     dir: ${STORAGE_DIR:./uploads}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  # Versão vigente do termo de finalidade; o texto fica em purpose-term/<versão>.md
+  purpose-term:
+    version: 2026-12-v1
   bootstrap:
     agent:
       email: ${AGENT_EMAIL:}

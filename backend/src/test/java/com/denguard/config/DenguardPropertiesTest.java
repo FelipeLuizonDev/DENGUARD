@@ -24,7 +24,8 @@ class DenguardPropertiesTest {
                     "denguard.jwt.audience=denguard-clients",
                     "denguard.jwt.ttl=30m",
                     "denguard.storage.dir=./uploads",
-                    "denguard.cors.allowed-origins=http://localhost:4200");
+                    "denguard.cors.allowed-origins=http://localhost:4200",
+                    "denguard.purpose-term.version=2026-12-v1");
 
     @Test
     void validConfigurationIsBound() {
@@ -56,6 +57,21 @@ class DenguardPropertiesTest {
         runner.withPropertyValues(
                         "denguard.jwt.secret=" + "s".repeat(32),
                         "denguard.cors.allowed-origins=*")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void scn_rf01_9_purposeTermVersionMustBeShortSafeAndPresent() {
+        String secret = "denguard.jwt.secret=" + "s".repeat(32);
+
+        runner.withPropertyValues(secret).run(context ->
+                assertThat(context.getBean(DenguardProperties.class).purposeTerm().version())
+                        .isEqualTo("2026-12-v1"));
+        runner.withPropertyValues(secret, "denguard.purpose-term.version=")
+                .run(context -> assertThat(context).hasFailed());
+        runner.withPropertyValues(secret, "denguard.purpose-term.version=" + "v".repeat(31))
+                .run(context -> assertThat(context).hasFailed());
+        runner.withPropertyValues(secret, "denguard.purpose-term.version=../segredo")
                 .run(context -> assertThat(context).hasFailed());
     }
 
