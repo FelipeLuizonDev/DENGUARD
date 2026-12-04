@@ -8,6 +8,9 @@ spring:
     hikari:
       maximum-pool-size: 5
       minimum-idle: 0
+  flyway:
+    # db/dev guarda dados de desenvolvimento; perfis de ambientes reais usam só db/migration
+    locations: classpath:db/migration,classpath:db/dev
   jpa:
     hibernate:
       ddl-auto: validate
