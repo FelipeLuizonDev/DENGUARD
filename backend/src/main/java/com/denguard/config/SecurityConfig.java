@@ -1,5 +1,6 @@
 package com.denguard.config;
 
+import com.denguard.auth.service.TokenUserConverter;
 import com.denguard.shared.security.RestAccessDeniedHandler;
 import com.denguard.shared.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Segurança base da API: stateless, sem sessão, sem login por formulário e sem Basic.
  * CSRF desabilitado porque a autenticação será só por cabeçalho {@code Authorization}
- * (T1.02); se algum cliente passar a usar cookie, esta decisão precisa ser revista.
+ * (JWT, T1.02); se algum cliente passar a usar cookie, esta decisão precisa ser revista.
  */
 @Configuration
 @EnableMethodSecurity
@@ -25,7 +26,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, RestAuthenticationEntryPoint entryPoint,
-            RestAccessDeniedHandler accessDeniedHandler) throws Exception {
+            RestAccessDeniedHandler accessDeniedHandler, TokenUserConverter tokenUserConverter) throws Exception {
         http.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -35,8 +36,13 @@ public class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/api/public/**", "/error").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .anyRequest().authenticated())
+                // JWT do ADR 0004; falhas de token usam o mesmo 401 e 403 em JSON
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(tokenUserConverter)))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDeniedHandler));
