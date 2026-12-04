@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denguard API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Contrato REST único consumido por web e Android (RNF07, RNF08). Cada tarefa adiciona suas rotas aqui.
 
@@ -40,6 +40,97 @@ paths:
               example:
                 status: DOWN
 
+  /api/public/purpose-term:
+    get:
+      summary: Termo de finalidade vigente
+      description: Público (RNF09). O cidadão lê o termo e envia a `version` no cadastro.
+      operationId: getPurposeTerm
+      tags: [cadastro]
+      security: []
+      responses:
+        '200':
+          description: Termo vigente
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurposeTermResponse'
+              example:
+                version: 2026-12-v1
+                text: "# Termo de finalidade do Denguard\n\nO Denguard é um projeto acadêmico..."
+
+  /api/auth/register:
+    post:
+      summary: Cadastro de cidadão
+      description: |
+        Público (RF01). Cria sempre uma conta `CITIZEN` ativa; campos extras como `role` ou `active` são ignorados.
+        Nome e e-mail perdem os espaços das pontas e o e-mail é gravado em minúsculas.
+        Todas as falhas de campo voltam juntas em `fields`. Não há cabeçalho `Location`.
+      operationId: registerCitizen
+      tags: [cadastro]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              name: Ana Souza
+              email: ana@exemplo.dev
+              password: senha-forte-123
+              purposeTermAccepted: true
+              termVersion: 2026-12-v1
+      responses:
+        '201':
+          description: Conta criada
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              example:
+                id: 6f1d2c3b-8a4e-4f0a-9b1c-2d3e4f5a6b7c
+                name: Ana Souza
+                email: ana@exemplo.dev
+                role: CITIZEN
+                createdAt: '2026-12-04T13:00:00Z'
+        '400':
+          description: Campos inválidos (VALIDATION_FAILED) ou JSON malformado (MALFORMED_REQUEST).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                status: 400
+                code: VALIDATION_FAILED
+                message: Há campos inválidos.
+                fields:
+                  email: deve ser um e-mail válido
+                  name: é obrigatório
+                  password: deve ter entre 8 e 72 caracteres (menos se usar acentos)
+                requestId: 3f1c0d9e-6a2b-4c55-9a51-0e8f7a1b2c3d
+        '409':
+          description: E-mail já cadastrado (EMAIL_ALREADY_REGISTERED), inclusive em cadastros simultâneos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                status: 409
+                code: EMAIL_ALREADY_REGISTERED
+                message: Este e-mail já está cadastrado.
+                fields: {}
+                requestId: 3f1c0d9e-6a2b-4c55-9a51-0e8f7a1b2c3d
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
 components:
   headers:
     X-Request-Id:
@@ -57,6 +148,65 @@ components:
         status:
           type: string
           enum: [UP, DOWN]
+
+    PurposeTermResponse:
+      type: object
+      required: [version, text]
+      properties:
+        version:
+          type: string
+          maxLength: 30
+          description: Versão vigente; deve ser enviada em `termVersion` no cadastro.
+        text:
+          type: string
+          description: Texto do termo em Markdown.
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password, purposeTermAccepted, termVersion]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Sem os espaços das pontas.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Gravado sem espaços nas pontas e em minúsculas; único.
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          maxLength: 72
+          description: 8 a 72 caracteres e no máximo 72 bytes em UTF-8 (limite do BCrypt); diferente do e-mail.
+        purposeTermAccepted:
+          type: boolean
+          description: Deve ser true.
+        termVersion:
+          type: string
+          description: Igual à versão vigente de GET /api/public/purpose-term.
+
+    RegisterResponse:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [CITIZEN]
+        createdAt:
+          type: string
+          format: date-time
 
     ApiErrorResponse:
       type: object
@@ -96,6 +246,7 @@ components:
         - RESOURCE_NOT_FOUND
         - METHOD_NOT_ALLOWED
         - UNSUPPORTED_MEDIA_TYPE
+        - EMAIL_ALREADY_REGISTERED
         - INTERNAL_ERROR
 
   responses:
