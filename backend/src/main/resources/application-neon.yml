@@ -1,9 +1,20 @@
 # Uso futuro com Neon (ativar com SPRING_PROFILES_ACTIVE=neon)
 # DB_URL = host POOLED; MIGRATION_URL = host DIRECT. Usuário/senha fora da URL.
 spring:
+  datasource:
+    # Sem valor padrão: variável ausente impede a subida em vez de cair no banco local
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   flyway:
     # Sem db/dev: a seed de desenvolvimento não roda no Neon
     locations: classpath:db/migration
     url: ${MIGRATION_URL}
     user: ${MIGRATION_USER}
     password: ${MIGRATION_PASSWORD}
+
+logging:
+  structured:
+    format:
+      # Logs estruturados em ambiente real (RNF16)
+      console: ${LOG_FORMAT:ecs}

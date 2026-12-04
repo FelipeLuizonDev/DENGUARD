@@ -1,8 +1,153 @@
 openapi: 3.1.0
 info:
   title: Denguard API
-  version: 0.1.0
-  description: Contrato REST único consumido por web e Android (RNF07, RNF08). Cada tarefa adiciona suas rotas aqui.
+  version: 0.2.0
+  description: |
+    Contrato REST único consumido por web e Android (RNF07, RNF08). Cada tarefa adiciona suas rotas aqui.
+
+    Toda resposta traz o cabeçalho `X-Request-Id`. O cliente pode enviar o seu (1 a 64 caracteres
+    `[A-Za-z0-9-]`); caso contrário, o servidor gera um UUID.
 servers:
-  - url: https://localhost/api
-paths: {}
+  - url: http://localhost:8080
+    description: Desenvolvimento local (os caminhos já incluem o prefixo /api)
+
+paths:
+  /actuator/health:
+    get:
+      summary: Situação da API
+      description: Público. Considera o banco de dados; não expõe detalhes dos componentes.
+      operationId: getHealth
+      tags: [operacao]
+      security: []
+      responses:
+        '200':
+          description: API no ar
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: UP
+        '503':
+          description: API ou banco indisponível
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: DOWN
+
+components:
+  headers:
+    X-Request-Id:
+      description: Identificador de correlação da requisição, também presente no corpo de erro.
+      schema:
+        type: string
+        maxLength: 64
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN]
+
+    ApiErrorResponse:
+      type: object
+      description: Corpo padrão de todo erro da API.
+      required: [status, code, message, fields]
+      properties:
+        status:
+          type: integer
+          description: Mesmo código HTTP da resposta.
+          example: 400
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          description: Mensagem em português para o usuário.
+          example: Há campos inválidos.
+        fields:
+          type: object
+          description: Erros por campo (campo → mensagem); vazio quando o erro não é de campo.
+          additionalProperties:
+            type: string
+          example:
+            email: deve ser um endereço de e-mail bem formado
+        requestId:
+          type: string
+          description: Igual ao cabeçalho X-Request-Id.
+          example: 3f1c0d9e-6a2b-4c55-9a51-0e8f7a1b2c3d
+
+    ErrorCode:
+      type: string
+      description: Códigos de erro (lista cresce com as tarefas de domínio).
+      enum:
+        - VALIDATION_FAILED
+        - MALFORMED_REQUEST
+        - UNAUTHENTICATED
+        - ACCESS_DENIED
+        - RESOURCE_NOT_FOUND
+        - METHOD_NOT_ALLOWED
+        - UNSUPPORTED_MEDIA_TYPE
+        - INTERNAL_ERROR
+
+  responses:
+    BadRequest:
+      description: Campos inválidos (VALIDATION_FAILED) ou requisição malformada (MALFORMED_REQUEST).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    Unauthorized:
+      description: Sem credencial ou credencial inválida (UNAUTHENTICATED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    Forbidden:
+      description: Autenticado sem permissão (ACCESS_DENIED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NotFound:
+      description: Recurso ou rota inexistente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    MethodNotAllowed:
+      description: Método HTTP não suportado na rota (METHOD_NOT_ALLOWED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    UnsupportedMediaType:
+      description: Content-Type não suportado (UNSUPPORTED_MEDIA_TYPE).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    InternalError:
+      description: Erro inesperado (INTERNAL_ERROR), sem detalhe técnico.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Emitido no login (T1.02).
+
+security:
+  - bearerAuth: []
