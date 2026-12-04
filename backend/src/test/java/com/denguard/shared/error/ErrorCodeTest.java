@@ -26,6 +26,7 @@ class ErrorCodeTest {
                 ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN,
                 ErrorCode.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND,
                 ErrorCode.METHOD_NOT_ALLOWED, HttpStatus.METHOD_NOT_ALLOWED,
+                ErrorCode.EMAIL_ALREADY_REGISTERED, HttpStatus.CONFLICT,
                 ErrorCode.UNSUPPORTED_MEDIA_TYPE, HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                 ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR);
         Properties messages = new Properties();
