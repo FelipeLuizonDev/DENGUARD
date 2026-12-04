@@ -4,7 +4,7 @@ Plataforma de apoio à prevenção da dengue: cidadão registra denúncias (Andr
 
 Projeto Integrador da FATEC Americana (Análise e Desenvolvimento de Sistemas, AMS/IBM).
 
-**Situação atual:** esqueleto do backend (build, migrations, testes e CI). Nenhuma funcionalidade foi implementada.
+**Situação atual:** esqueleto do backend (build, migrations, erros padronizados, segurança base, health check, logs e CI). Nenhuma funcionalidade de negócio foi implementada.
 
 ## Estrutura
 
@@ -38,7 +38,14 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-O Spring Boot não lê o `.env` sozinho: exporte as variáveis no terminal ou na IDE. O `docker-compose.yml` usa credenciais fixas de desenvolvimento (`denguard` / `denguard_dev`); se mudar `DB_PASSWORD`, mude também o compose.
+O Spring Boot não lê o `.env` sozinho: exporte as variáveis no terminal ou na IDE. Sem `JWT_SECRET` (mínimo 32 caracteres) a aplicação não sobe, de propósito. O `docker-compose.yml` usa credenciais fixas de desenvolvimento (`denguard` / `denguard_dev`); se mudar `DB_PASSWORD`, mude também o compose.
+
+### Operação
+
+- Health check público: `GET http://localhost:8080/actuator/health` → `{"status":"UP"}` (503 com `DOWN` se o banco cair).
+- Toda resposta traz `X-Request-Id`. O cliente pode enviar o seu; ele aparece nos logs e no corpo de erro.
+- Erros seguem sempre o formato `{status, code, message, fields, requestId}` (ver `api/openapi.yaml`).
+- Logs em texto por padrão. Para JSON (um evento por linha, formato ECS), defina `LOG_FORMAT=ecs`; o perfil `neon` já usa JSON. Os logs não registram corpo, query string, IP nem dados do usuário.
 
 ### Migrations
 
