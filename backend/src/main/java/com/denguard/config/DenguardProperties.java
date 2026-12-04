@@ -19,7 +19,8 @@ import org.springframework.validation.annotation.Validated;
 public record DenguardProperties(
         @Valid @NotNull Jwt jwt,
         @Valid @NotNull Storage storage,
-        @Valid @NotNull Cors cors) {
+        @Valid @NotNull Cors cors,
+        @Valid @NotNull PurposeTerm purposeTerm) {
 
     /** Tamanho mínimo do segredo HS256 (ADR 0004). */
     public static final int MIN_SECRET_LENGTH = 32;
@@ -51,6 +52,14 @@ public record DenguardProperties(
 
     /** Pasta das fotos. */
     public record Storage(@NotBlank String dir) {
+    }
+
+    /**
+     * Versão vigente do termo de finalidade (RNF09). Cabe na coluna users.purpose_term_version
+     * e também é o nome do arquivo do texto, por isso só aceita letras, dígitos, ponto, hífen e sublinhado.
+     */
+    public record PurposeTerm(@NotBlank @Pattern(regexp = "^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$",
+            message = "deve ter até 30 caracteres: letras, dígitos, ponto, hífen ou sublinhado") String version) {
     }
 
     /** Origens permitidas no CORS: esquema, host e porta, sem curinga. */

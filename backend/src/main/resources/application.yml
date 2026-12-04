@@ -59,6 +59,9 @@ denguard:
     dir: ${STORAGE_DIR:./uploads}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  # Versão vigente do termo de finalidade; o texto fica em purpose-term/<versão>.md
+  purpose-term:
+    version: 2026-12-v1
   bootstrap:
     agent:
       email: ${AGENT_EMAIL:}
