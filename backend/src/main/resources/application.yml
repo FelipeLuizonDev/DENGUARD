@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: denguard-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/denguard}
+    username: ${DB_USER:denguard}
+    password: ${DB_PASSWORD:denguard_dev}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+denguard:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: denguard-api
+    audience: denguard-clients
+    ttl: 30m
+  storage:
+    dir: ${STORAGE_DIR:./uploads}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  bootstrap:
+    agent:
+      email: ${AGENT_EMAIL:}
+      password: ${AGENT_PASSWORD:}

@@ -1,0 +1,7 @@
+# Uso futuro com Neon (ativar com SPRING_PROFILES_ACTIVE=neon)
+# DB_URL = host POOLED; MIGRATION_URL = host DIRECT. Usuário/senha fora da URL.
+spring:
+  flyway:
+    url: ${MIGRATION_URL}
+    user: ${MIGRATION_USER}
+    password: ${MIGRATION_PASSWORD}
