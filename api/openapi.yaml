@@ -1,0 +1,8 @@
+openapi: 3.1.0
+info:
+  title: Denguard API
+  version: 0.1.0
+  description: Contrato REST único consumido por web e Android (RNF07, RNF08). Cada tarefa adiciona suas rotas aqui.
+servers:
+  - url: https://localhost/api
+paths: {}
