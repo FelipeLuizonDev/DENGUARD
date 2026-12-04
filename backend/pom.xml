@@ -49,6 +49,28 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- O formato de log é definido uma vez por JVM: o teste de log estruturado roda em JVM própria -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>**/StructuredLoggingIntegrationTest.java</exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <id>structured-logging</id>
+            <goals><goal>test</goal></goals>
+            <configuration>
+              <excludes combine.self="override"/>
+              <includes>
+                <include>**/StructuredLoggingIntegrationTest.java</include>
+              </includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- Cobertura (RNF15): só relatório por enquanto; o limite mínimo entra com o primeiro domínio -->
       <plugin>
         <groupId>org.jacoco</groupId>

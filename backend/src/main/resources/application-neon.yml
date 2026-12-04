@@ -12,3 +12,9 @@ spring:
     url: ${MIGRATION_URL}
     user: ${MIGRATION_USER}
     password: ${MIGRATION_PASSWORD}
+
+logging:
+  structured:
+    format:
+      # Logs estruturados em ambiente real (RNF16)
+      console: ${LOG_FORMAT:ecs}

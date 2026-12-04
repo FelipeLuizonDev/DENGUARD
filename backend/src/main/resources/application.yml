@@ -24,6 +24,25 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+logging:
+  pattern:
+    # requestId do MDC em toda linha (RNF16)
+    level: "%5p [%X{requestId:-}]"
+  structured:
+    format:
+      # Vazio: texto legível. "ecs" (ou "logstash", "gelf"): uma linha JSON por evento
+      console: ${LOG_FORMAT:}
+
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   error:

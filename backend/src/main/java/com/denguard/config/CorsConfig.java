@@ -1,5 +1,7 @@
 package com.denguard.config;
 
+import static com.denguard.shared.web.RequestIdFilter.REQUEST_ID_HEADER;
+
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,9 +15,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  */
 @Configuration
 public class CorsConfig {
-
-    /** Cabeçalho de correlação que o navegador pode ler (ver RequestIdFilter). */
-    public static final String REQUEST_ID_HEADER = "X-Request-Id";
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(DenguardProperties properties) {
